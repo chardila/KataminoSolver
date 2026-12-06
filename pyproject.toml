@@ -7,7 +7,7 @@ name = "katamino-solver"
 version = "0.2.0"
 description = "Exact-cover (DLX) solver for Katamino / pentomino puzzles"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["numpy>=1.25"]
 
 [project.optional-dependencies]

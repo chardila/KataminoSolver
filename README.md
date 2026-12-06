@@ -4,7 +4,7 @@ Solves [Katamino](https://en.wikipedia.org/wiki/Katamino) puzzles: tile a 5×N b
 
 ## Installation
 
-Requires Python 3.9+. Use a virtual environment so the dependencies (numpy) stay isolated from your system Python:
+Requires Python 3.10+. Use a virtual environment so the dependencies (numpy) stay isolated from your system Python:
 
 ```bash
 git clone https://github.com/chardila/KataminoSolver.git
@@ -41,9 +41,22 @@ katamino IXLN --rows 4
 | `--animate` / `--delay S` | draw each solution piece by piece (terminal only; default delay 0.4 s) |
 | `--color` | ANSI colors |
 
-`python -m katamino ...` is equivalent to `katamino ...`. As a library: `from katamino import solve`.
+`python -m katamino ...` is equivalent to `katamino ...`.
 
 > Do not paste commands with a trailing `# comment` into zsh: in an interactive shell it passes `#` as an argument.
+
+## Use as a library
+
+```python
+from katamino import solve, iter_solutions, canonical
+from katamino.render import render
+
+names = list("LYTP")
+grids = solve(names, unique=True)
+print(render(grids[0], names))
+```
+
+`solve(names, rows=5, cols=None, first_only=False, unique=False)` returns a list of NumPy grids; each cell holds the 1-based index in `names` of the piece covering it. `iter_solutions(names, rows, cols, break_symmetry=False)` yields them lazily, which is better for large boards. `canonical(grid)` returns the representative of a solution under the board's symmetries.
 
 ## Tests
 
