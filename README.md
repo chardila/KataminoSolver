@@ -4,7 +4,7 @@ Solves [Katamino](https://en.wikipedia.org/wiki/Katamino) puzzles: tile a 5×N b
 
 ## Installation
 
-Requires Python 3.9+. Use a virtual environment so the dependencies (numpy) stay isolated from your system Python:
+Requires Python 3.10+. Use a virtual environment so the dependencies (numpy) stay isolated from your system Python:
 
 ```bash
 git clone https://github.com/chardila/KataminoSolver.git
