@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "katamino-solver"
+version = "0.2.0"
+description = "Exact-cover (DLX) solver for Katamino / pentomino puzzles"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.25"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+katamino = "katamino.__main__:main"
+
+[tool.setuptools]
+packages = ["katamino"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long-running reference checks (deselect with -m 'not slow')"]

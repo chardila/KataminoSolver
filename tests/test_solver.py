@@ -83,3 +83,26 @@ def test_cli(capsys):
     assert capsys.readouterr().out.strip() == "2 solution(s)"
     with pytest.raises(SystemExit):
         main(["LQ"])
+
+
+def test_break_symmetry_loses_no_class():
+    from katamino import iter_solutions
+    for pieces in ("LVPZ", "LYTPW", "NPULZ", "YPUN"):
+        full = {canonical(g).tobytes() for g in iter_solutions(list(pieces))}
+        pruned = list(iter_solutions(list(pieces), break_symmetry=True))
+        assert {canonical(g).tobytes() for g in pruned} == full
+        assert len(pruned) <= len(list(iter_solutions(list(pieces))))
+
+
+# Known pentomino tiling counts (all 12 pieces, up to symmetry); see e.g. Wikipedia.
+ALL12 = list("FILNPTUVWXYZ")
+
+
+def test_3x20_has_2_solutions():
+    assert len(solve(ALL12, rows=3, unique=True)) == 2
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("rows,expected", [(4, 368), (5, 1010), (6, 2339)])
+def test_full_pentomino_reference_counts(rows, expected):
+    assert len(solve(ALL12, rows=rows, unique=True)) == expected

@@ -20,7 +20,7 @@ def main(argv=None):
     names = list(a.pieces.upper())
     seen, n = set(), 0
     try:
-        for g in iter_solutions(names, a.rows, a.cols):
+        for g in iter_solutions(names, a.rows, a.cols, break_symmetry=a.unique):
             if a.unique:
                 key = canonical(g).tobytes()
                 if key in seen:
