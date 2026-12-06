@@ -13,5 +13,3 @@ python -m pytest tests               # needs pytest
 ```
 
 Pieces: `F I L N P T U V W X Y Z`. As a library: `from katamino import solve`.
-
-`KataminoSolver.py`, `KataminoSolver2.py`, `testing.py` and the JSON files are the legacy versions, kept for reference.
