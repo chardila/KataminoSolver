@@ -2,18 +2,57 @@
 
 Solves [Katamino](https://en.wikipedia.org/wiki/Katamino) puzzles: tile a 5×N board with N distinct pentominoes (rotations and reflections allowed).
 
+## Installation
+
+Requires Python 3.9+. Use a virtual environment so the dependencies (numpy) stay isolated from your system Python:
+
 ```bash
-pip install -e .          # or: pip install -r requirements.txt
-python -m katamino LYTP              # all solutions for pieces L, Y, T, P (5x4 board)
-python -m katamino LYTP --unique     # skip solutions equal under board symmetry
-python -m katamino LYTPWZ --first    # stop at the first one
-python -m katamino YPUNVF --count --unique
-python -m katamino LYTP --unique --animate   # watch pieces being placed (--delay 0.4)
-python -m katamino IXLN --rows 4     # other board height
-python -m pytest tests -m 'not slow'   # needs pytest; drop -m for the full-pentomino reference checks
+git clone https://github.com/chardila/KataminoSolver.git
+cd KataminoSolver
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
 ```
 
-Pieces: `F I L N P T U V W X Y Z`. As a library: `from katamino import solve`.
+On Windows, activate with `.venv\Scripts\activate` instead. Use `pip install -e .` if you do not need the tests (`[dev]` adds pytest).
+
+Activate the environment (`source .venv/bin/activate`) in every new terminal before using `katamino`. To leave it, run `deactivate`. Without activating, you can call it directly: `.venv/bin/python -m katamino LYTP`.
+
+## Usage
+
+Pieces are given as letters, each used once: `F I L N P T U V W X Y Z`. The board has 5 rows and one column per piece.
+
+```bash
+katamino LYTP
+katamino LYTP --unique
+katamino LYTPWZ --first
+katamino YPUNVF --count --unique
+katamino LYTP --unique --animate
+katamino LYTPWZ --first --animate --delay 0.8 --color
+katamino IXLN --rows 4
+```
+
+| Option | Effect |
+|---|---|
+| `--unique` | skip solutions equal under board symmetry |
+| `--first` | stop at the first solution |
+| `--count` | print only the number of solutions |
+| `--rows N` / `--cols N` | board size (default: 5 rows) |
+| `--animate` / `--delay S` | draw each solution piece by piece (terminal only; default delay 0.4 s) |
+| `--color` | ANSI colors |
+
+`python -m katamino ...` is equivalent to `katamino ...`. As a library: `from katamino import solve`.
+
+> Do not paste commands with a trailing `# comment` into zsh: in an interactive shell it passes `#` as an argument.
+
+## Tests
+
+```bash
+pytest -m "not slow"
+pytest
+```
+
+The first runs in about 2 s. The second adds reference checks over all 12 pentominoes (several minutes).
 
 ## How it works
 
