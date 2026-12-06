@@ -6,6 +6,7 @@ from collections import Counter
 
 import numpy as np
 
+from .dlx import DLX
 from .pieces import CELLS, PIECES, orientations
 
 
@@ -31,69 +32,64 @@ def _validate(names):
         raise ValueError("no pieces given")
 
 
-def _anchored(shape):
-    """Orientations as cell offsets relative to their first (row-major) cell."""
-    out = []
+def _symmetries(rows, cols):
+    """Board symmetries as cell maps (r, c) -> (r', c'); includes the identity."""
+    syms = [lambda r, c: (r, c),
+            lambda r, c: (rows - 1 - r, c),
+            lambda r, c: (r, cols - 1 - c),
+            lambda r, c: (rows - 1 - r, cols - 1 - c)]
+    if rows == cols:
+        syms += [lambda r, c: (c, r),
+                 lambda r, c: (c, rows - 1 - r),
+                 lambda r, c: (rows - 1 - c, r),
+                 lambda r, c: (rows - 1 - c, rows - 1 - r)]
+    return syms
+
+
+def _placements(shape, rows, cols):
+    """Every position of every orientation of a piece, as sorted tuples of flat cells."""
+    out = set()
     for o in orientations(shape):
         cells = list(zip(*np.nonzero(o)))
-        r0, c0 = cells[0]
-        out.append([(r - r0, c - c0) for r, c in cells])
-    return out
+        for r in range(rows - o.shape[0] + 1):
+            for c in range(cols - o.shape[1] + 1):
+                out.add(tuple(sorted((r + y) * cols + c + x for y, x in cells)))
+    return sorted(out)
 
 
-def _regions_ok(board):
-    """False if any empty region has a size that is not a multiple of 5."""
-    rows, cols = board.shape
-    seen = np.zeros(board.shape, dtype=bool)
-    for r in range(rows):
-        for c in range(cols):
-            if board[r, c] or seen[r, c]:
-                continue
-            size, stack = 0, [(r, c)]
-            seen[r, c] = True
-            while stack:
-                y, x = stack.pop()
-                size += 1
-                for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
-                    if 0 <= ny < rows and 0 <= nx < cols and not board[ny, nx] and not seen[ny, nx]:
-                        seen[ny, nx] = True
-                        stack.append((ny, nx))
-            if size % CELLS:
-                return False
-    return True
+def iter_solutions(names, rows=5, cols=None, break_symmetry=False):
+    """Yield every tiling as an int grid; cell value = 1-based index in `names`.
 
-
-def iter_solutions(names, rows=5, cols=None):
-    """Yield every tiling as an int grid; cell value = 1-based index in `names`."""
+    With `break_symmetry`, the first piece is restricted to one placement per
+    orbit of the board's symmetry group. Every solution then has at least one
+    symmetric image yielded, so no class of solutions is lost (some classes can
+    still appear more than once; use `canonical` to collapse them).
+    """
     names = list(names)
     _validate(names)
     rows, cols = board_shape(names, rows, cols)
-    variants = [_anchored(PIECES[n]) for n in names]
-    board = np.zeros((rows, cols), dtype=int)
-    used = [False] * len(names)
+    n = len(names)
+    syms = _symmetries(rows, cols)
 
-    def rec(placed):
-        if placed == len(names):
-            yield board.copy()
-            return
-        empty = np.argwhere(board == 0)[0]  # first empty cell, row-major
-        r, c = int(empty[0]), int(empty[1])
-        for i, offsets_list in enumerate(variants):
-            if used[i]:
-                continue
-            for offsets in offsets_list:
-                cells = [(r + dr, c + dc) for dr, dc in offsets]
-                if all(0 <= y < rows and 0 <= x < cols and not board[y, x] for y, x in cells):
-                    for y, x in cells:
-                        board[y, x] = i + 1
-                    used[i] = True
-                    if _regions_ok(board):
-                        yield from rec(placed + 1)
-                    used[i] = False
-                    for y, x in cells:
-                        board[y, x] = 0
+    dlx = DLX(n + rows * cols)  # columns: one per piece, then one per cell
+    rows_index = []             # row id -> (piece index, cells)
+    for i, name in enumerate(names):
+        for cells in _placements(PIECES[name], rows, cols):
+            if break_symmetry and i == 0:
+                images = (tuple(sorted(
+                    (lambda rc: rc[0] * cols + rc[1])(f(*divmod(x, cols))) for x in cells))
+                    for f in syms)
+                if cells != min(images):
+                    continue
+            dlx.add_row(len(rows_index), [i] + [n + x for x in cells])
+            rows_index.append((i, cells))
 
-    yield from rec(0)
+    for sol in dlx.solutions():
+        grid = np.zeros(rows * cols, dtype=int)
+        for rid in sol:
+            i, cells = rows_index[rid]
+            grid[list(cells)] = i + 1
+        yield grid.reshape(rows, cols)
 
 
 def canonical(grid):
@@ -107,7 +103,7 @@ def canonical(grid):
 def solve(names, rows=5, cols=None, first_only=False, unique=False):
     """Return a list of solutions. `unique` drops symmetric duplicates."""
     out, seen = [], set()
-    for g in iter_solutions(names, rows, cols):
+    for g in iter_solutions(names, rows, cols, break_symmetry=unique):
         if unique:
             key = canonical(g).tobytes()
             if key in seen:
