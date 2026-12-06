@@ -8,6 +8,7 @@ python -m katamino LYTP              # all solutions for pieces L, Y, T, P (5x4 
 python -m katamino LYTP --unique     # skip solutions equal under board symmetry
 python -m katamino LYTPWZ --first    # stop at the first one
 python -m katamino YPUNVF --count --unique
+python -m katamino LYTP --unique --animate   # watch pieces being placed (--delay 0.4)
 python -m katamino IXLN --rows 4     # other board height
 python -m pytest tests -m 'not slow'   # needs pytest; drop -m for the full-pentomino reference checks
 ```

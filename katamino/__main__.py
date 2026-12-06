@@ -2,7 +2,7 @@ import argparse
 import sys
 
 from .pieces import PIECES
-from .render import render
+from .render import animate, render
 from .solver import iter_solutions, canonical
 
 
@@ -15,6 +15,10 @@ def main(argv=None):
     p.add_argument("--unique", action="store_true", help="skip solutions equal under board symmetry")
     p.add_argument("--count", action="store_true", help="only print the number of solutions")
     p.add_argument("--color", action="store_true", help="ANSI colors")
+    p.add_argument("--animate", action="store_true",
+                   help="draw each solution piece by piece (terminal only)")
+    p.add_argument("--delay", type=float, default=0.4,
+                   help="seconds between frames with --animate (default 0.4)")
     a = p.parse_args(argv)
 
     names = list(a.pieces.upper())
@@ -27,7 +31,10 @@ def main(argv=None):
                     continue
                 seen.add(key)
             n += 1
-            if not a.count:
+            if a.animate and not a.count:
+                animate(g, names, a.delay, a.color)
+                print()
+            elif not a.count:
                 print(render(g, names, a.color), end="\n\n")
             if a.first:
                 break
